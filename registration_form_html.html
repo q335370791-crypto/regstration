@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ro'yxatdan o'tish</title>
+<style>
+body { font-family: Arial; background: #f4f4f4; padding: 20px; }
+section { display: none; background: #fff; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+section.active { display: block; }
+button { padding: 10px 20px; border: none; background: #007BFF; color: #fff; border-radius: 5px; cursor: pointer; }
+button:hover { background: #0056b3; }
+input, label { display: block; margin-bottom: 10px; width: 100%; }
+input[type="checkbox"] { width: auto; display: inline-block; }
+</style>
+</head>
+<body>
+
+<h2>Ro'yxatdan o'tish</h2>
+
+<form id="signupForm">
+  <!-- 1-bosqich -->
+  <section class="active" id="step1">
+    <label>Ism va familiya:</label>
+    <input type="text" id="name" required>
+    <button type="button" onclick="nextStep(1)">Keyingi</button>
+  </section>
+
+  <!-- 2-bosqich -->
+  <section id="step2">
+    <label>ID yoki Passport raqami:</label>
+    <input type="text" id="idp" required>
+    <button type="button" onclick="nextStep(2)">Keyingi</button>
+  </section>
+
+  <!-- 3-bosqich -->
+  <section id="step3">
+    <label>Telefon raqami:</label>
+    <input type="text" id="phone" required>
+    <button type="button" onclick="nextStep(3)">Keyingi</button>
+  </section>
+
+  <!-- 4-bosqich -->
+  <section id="step4">
+    <label>
+      <input type="checkbox" id="consent" required> Tasdiqlash kodini Telegram orqali olishga roziman
+    </label>
+    <button type="button" onclick="submitForm()">Yuborish</button>
+  </section>
+</form>
+
+<p id="message"></p>
+
+<script>
+function nextStep(current) {
+  document.getElementById("step"+current).classList.remove("active");
+  document.getElementById("step"+(current+1)).classList.add("active");
+}
+
+function submitForm() {
+  const name = document.getElementById("name").value;
+  const idp = document.getElementById("idp").value;
+  const phone = document.getElementById("phone").value;
+  const consent = document.getElementById("consent").checked;
+
+  if(!consent) {
+    alert("Rozilik bo'lishi shart!");
+    return;
+  }
+
+  const data = {
+    name: name,
+    idp: idp,
+    phone: phone,
+    consent: consent
+  };
+
+  // Bu yerga o'zingizning Apps Script URL ni qo'shing
+  fetch("https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec", {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers: { "Content-Type": "application/json" }
+  })
+  .then(res => res.json())
+  .then(resp => {
+    document.getElementById("message").innerText = resp.message;
+    document.getElementById("signupForm").reset();
+    document.getElementById("step4").classList.remove("active");
+    document.getElementById("step1").classList.add("active");
+  })
+  .catch(err => console.error(err));
+}
+</script>
+
+</body>
+</html>
